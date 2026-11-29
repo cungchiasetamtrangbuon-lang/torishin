@@ -1892,6 +1892,30 @@ function buildPrintTableHtml(half){
     rows+=`<tr style="border-bottom:1px solid #e5e5e5;">${row}</tr>`;
   });
 
+// Hàng Help: chỉ hiện nếu có ít nhất 1 ngày cần bổ sung trong kỳ này
+  const helpDays={};
+  for(let d=dFrom;d<=dTo;d++){
+    const helps=getA(d).filter(x=>x.staffId==='__help__');
+    if(helps.length)helpDays[d]=helps;
+  }
+  if(Object.keys(helpDays).length>0){
+    const extraCols=zh?3:1;
+    let helpRow=`<td class="col-name" style="padding:4px 8px;font-weight:bold;color:#8a6500;white-space:nowrap;border-right:2px solid #ddd;font-size:11px;background:#fff8e0;">⚠ Help</td>`;
+    for(let d=dFrom;d<=dTo;d++){
+      const w=getDow(d);
+      const bgWe=w===0?'background:#fff5f5':w===6?'background:#f5f7ff':'';
+      const helps=helpDays[d];
+      if(helps&&helps.length){
+        const lines=helps.map(h=>(h.helpName?String(h.helpName).replace(/[&<>]/g,'')+' · ':'')+fH(h.start)+'–'+fH(h.end)).join('<br>');
+        helpRow+=`<td style="background:#fff8e0;border:1px solid #f5b800;text-align:center;font-size:9px;line-height:1.6;color:#8a6500;font-weight:bold;">${lines}</td>`;
+      } else {
+        helpRow+=`<td style="${bgWe};"></td>`;
+      }
+    }
+    for(let i=0;i<extraCols;i++)helpRow+=`<td style="background:#fff8e0;${i===0?BL:''}"></td>`;
+    rows+=`<tr style="border-top:2px solid #f5b800;">${helpRow}</tr>`;
+  }
+
   // Hàng Theo quy tắc
   let ruleRow=`<td class="col-name" style="padding:4px 8px;font-weight:600;color:#555;white-space:nowrap;border-right:2px solid #ddd;font-size:10px;background:#f9fbe7;">📋 Theo quy tắc (h)</td>`;
   for(let d=dFrom;d<=dTo;d++){
@@ -1932,30 +1956,7 @@ function buildPrintTableHtml(half){
   }
   rows+=`<tr style="border-top:1px dashed #9ab0e0;">${schedRow}</tr>`;
 
-  // Hàng Help: chỉ hiện nếu có ít nhất 1 ngày cần bổ sung trong kỳ này
-  const helpDays={};
-  for(let d=dFrom;d<=dTo;d++){
-    const helps=getA(d).filter(x=>x.staffId==='__help__');
-    if(helps.length)helpDays[d]=helps;
-  }
-  if(Object.keys(helpDays).length>0){
-    const extraCols=zh?3:1;
-    let helpRow=`<td class="col-name" style="padding:4px 8px;font-weight:bold;color:#8a6500;white-space:nowrap;border-right:2px solid #ddd;font-size:11px;background:#fff8e0;">⚠ Help</td>`;
-    for(let d=dFrom;d<=dTo;d++){
-      const w=getDow(d);
-      const bgWe=w===0?'background:#fff5f5':w===6?'background:#f5f7ff':'';
-      const helps=helpDays[d];
-      if(helps&&helps.length){
-        const lines=helps.map(h=>`${fH(h.start)}–${fH(h.end)}`).join('<br>');
-        helpRow+=`<td style="background:#fff8e0;border:1px solid #f5b800;text-align:center;font-size:9px;line-height:1.6;color:#8a6500;font-weight:bold;">${lines}</td>`;
-      } else {
-        helpRow+=`<td style="${bgWe};"></td>`;
-      }
-    }
-    for(let i=0;i<extraCols;i++)helpRow+=`<td style="background:#fff8e0;${i===0?BL:''}"></td>`;
-    rows+=`<tr style="border-top:2px solid #f5b800;">${helpRow}</tr>`;
-  }
-  const now=new Date();
+    const now=new Date();
   const outTime=now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   return `
     <h2>【月間シフト】${halfLabel}</h2>
