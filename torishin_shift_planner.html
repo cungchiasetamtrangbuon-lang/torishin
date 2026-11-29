@@ -898,7 +898,23 @@ function handleDrop(toDay){
   sched[toDay].push({staffId,start:s.ds,end:s.de,breakMin:s.defaultBreak||0,note:''});
   renderAll();saveState();toast(`${s.name} → ngày ${toDay}`,'ok');
 }
-function editHelpName(day,shift){const name=prompt('Nhập tên nhân viên hỗ trợ từ chi nhánh khác:',shift.helpName||'');if(name===null)return;shift.helpName=name.trim();renderAll();saveState();toast('Đã cập nhật người hỗ trợ','ok');}
+function editHelpName(day,shift){
+ const name=prompt('Tên nhân viên hỗ trợ (chi nhánh khác):',shift.helpName||'');
+ if(name===null)return;
+ const startText=prompt('Giờ bắt đầu (HH:MM):',h2t(shift.start));
+ if(startText===null)return;
+ const endText=prompt('Giờ kết thúc (HH:MM):',h2t(shift.end%24));
+ if(endText===null)return;
+ const start=t2h(startText.trim()),endRaw=t2h(endText.trim());
+ if(start===null||endRaw===null||start<0||start>=24||endRaw<0||endRaw>=24){
+  toast('Giờ không hợp lệ. Hãy nhập theo dạng HH:MM','e');return;
+ }
+ let end=endRaw;
+ if(end<=start)end+=24;
+ if(end-start>16){toast('Thời lượng ca Help không được quá 16 tiếng','e');return;}
+ shift.helpName=name.trim();shift.start=start;shift.end=end;
+ renderAll();saveState();toast('Đã cập nhật tên và giờ người hỗ trợ','ok');
+}
 function removeShift(d,sid,e){
   e.stopPropagation();
   if(sid==='__help__'){
