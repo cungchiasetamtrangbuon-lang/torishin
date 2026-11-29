@@ -845,7 +845,11 @@ function buildDay(d){
     // ── Help chip (vàng) ──
     if(sh.staffId==='__help__'){
       chip.style.cssText='background:#fff8e0;border-color:#f5b800;color:#8a6500;font-weight:600;';
-      chip.innerHTML=`<div class="cd" style="background:#f5b800"></div><span class="cn2">⚠ Help</span><span class="ct2">${fH(sh.start)}–${fH(sh.end)}</span><span class="cx2" onclick="removeShift(${d},'__help__',event)">✕</span>`;
+      chip.style.cursor='pointer';
+      chip.title='Bấm để nhập tên nhân viên hỗ trợ từ chi nhánh khác';
+      chip.addEventListener('click',function(e){e.stopPropagation();editHelpName(d,sh);});
+      const helpLabel=sh.helpName?('Help: '+sh.helpName):'⚠ Help';
+      chip.innerHTML=`<div class="cd" style="background:#f5b800"></div><span class="cn2">${String(helpLabel).replace(/[&<>]/g,'')}</span><span class="ct2">${fH(sh.start)}–${fH(sh.end)}</span><span class="cx2" onclick="removeShift(${d},'__help__',event)">✕</span>`;
       chips.appendChild(chip);return;
     }
     const s=gs(sh.staffId);if(!s)return;
@@ -894,6 +898,7 @@ function handleDrop(toDay){
   sched[toDay].push({staffId,start:s.ds,end:s.de,breakMin:s.defaultBreak||0,note:''});
   renderAll();saveState();toast(`${s.name} → ngày ${toDay}`,'ok');
 }
+function editHelpName(day,shift){const name=prompt('Nhập tên nhân viên hỗ trợ từ chi nhánh khác:',shift.helpName||'');if(name===null)return;shift.helpName=name.trim();renderAll();saveState();toast('Đã cập nhật người hỗ trợ','ok');}
 function removeShift(d,sid,e){
   e.stopPropagation();
   if(sid==='__help__'){
