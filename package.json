@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "start:ai-api": "node ai-api.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
