@@ -6,9 +6,16 @@
   <meta name="theme-color" content="#101010">
   <meta name="description" content="Torishin AI Operating System — hệ thống quản trị nhà hàng">
   <title>Torishin AI | Hệ thống quản trị</title>
-  <link rel="stylesheet" href="./styles.css">\n  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>\n  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>\n  <script defer src="./firebase-config.js"></script>\n  <script defer src="./auth.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="./firebase-config.js"></script>
+  <script defer src="./auth.js"></script>
 </head>
-<body>\n  <div class="auth-screen" id="authScreen">\n    <div class="auth-card"><div class="brand-mark auth-mark">T</div><div class="eyebrow gold">TORISHIN AI / PRIVATE MANAGEMENT</div><h1>Đăng nhập <em>Torishin AI</em></h1><p>Chỉ dành cho chủ hệ thống và quản lý được cấp quyền.</p><button id="googleSignIn" class="google-signin" type="button"><span class="google-g">G</span> Tiếp tục với Google</button><p class="auth-status" id="authStatus">Đang kiểm tra cấu hình đăng nhập…</p><small>安全なログイン · Đăng nhập bảo mật</small></div>\n  </div>
+<body>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card"><div class="brand-mark auth-mark">T</div><div class="eyebrow gold">TORISHIN AI / PRIVATE MANAGEMENT</div><h1>Đăng nhập <em>Torishin AI</em></h1><p>Chỉ dành cho chủ hệ thống và quản lý được cấp quyền.</p><button id="googleSignIn" class="google-signin" type="button"><span class="google-g">G</span> Tiếp tục với Google</button><p class="auth-status" id="authStatus">Đang kiểm tra cấu hình đăng nhập…</p><small>安全なログイン · Đăng nhập bảo mật</small></div>
+  </div>
   <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="Torishin AI trang chủ">
