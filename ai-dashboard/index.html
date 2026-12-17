@@ -7,16 +7,9 @@
   <meta name="description" content="Torishin AI Operating System — hệ thống quản trị nhà hàng">
   <title>Torishin AI | Hệ thống quản trị</title>
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script defer src="./firebase-config.js"></script>
-  <script defer src="./auth.js"></script>
 </head>
 <body>
-  <div class="auth-screen" id="authScreen">
-    <div class="auth-card"><div class="brand-mark auth-mark">T</div><div class="eyebrow gold">TORISHIN AI / PRIVATE MANAGEMENT</div><h1>Đăng nhập <em>Torishin AI</em></h1><p>Chỉ dành cho chủ hệ thống và quản lý được cấp quyền.</p><button id="googleSignIn" class="google-signin" type="button"><span class="google-g">G</span> Tiếp tục với Google</button><p class="auth-status" id="authStatus">Đang kiểm tra cấu hình đăng nhập…</p><small>安全なログイン · Đăng nhập bảo mật</small></div>
-  </div>
-  <div class="app-shell" id="appShell" hidden>
+  <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="Torishin AI trang chủ">
         <span class="brand-mark">T</span>
@@ -43,7 +36,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuToggle" aria-label="Mở menu">☰</button>
         <div><div class="eyebrow">TORISHIN / MANAGEMENT</div><div class="top-title" id="pageTitle">Tổng quan điều hành</div></div>
-        <div class="top-actions"><span class="date" id="today"></span><button class="user-chip" id="userChip"><span class="avatar">AD</span><span>Quản trị viên<small>ADMINISTRATOR</small></span><span>⌄</span></button></div>
+        <div class="top-actions"><span class="date" id="today"></span><button class="user-chip" id="userChip"><span class="avatar">AD</span><span>Bản xem trước<small>PREVIEW ONLY</small></span><span>⌄</span></button></div>
       </header>
 
       <section class="content">
