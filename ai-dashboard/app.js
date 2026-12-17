@@ -26,7 +26,8 @@ function openPage(page){
  document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
  title.textContent=titles[page]||titles.overview;
  document.getElementById("sidebar").classList.remove("open");
- if(page==="overview"){content.innerHTML=original;wire();return;}\n if(page==="cfo"){content.innerHTML=cfoView();document.getElementById("cfoMonth").addEventListener("change",()=>{document.querySelector(".data-footnote").textContent="Đang chờ API tài chính bảo mật cho kỳ "+document.getElementById("cfoMonth").value+".";});return;}
+ if(page==="overview"){content.innerHTML=original;wire();return;}
+ if(page==="cfo"){content.innerHTML=cfoView();document.getElementById("cfoMonth").addEventListener("change",()=>{document.querySelector(".data-footnote").textContent="Đang chờ API tài chính bảo mật cho kỳ "+document.getElementById("cfoMonth").value+".";});return;}
  const en={ceo:"CEO / 経営戦略",cfo:"CFO / 財務・会計",cmo:"CMO / 集客・販促",coo:"COO / 店舗運営",rnd:"R&D / 商品開発",team:"TEAM / ユーザー管理",settings:"SETTINGS / 設定"};
  content.innerHTML='<div class="eyebrow gold">TORISHIN AI / '+(en[page]||"MANAGEMENT")+'</div><div class="page-placeholder"><h2>'+(navLabels[page]||titles[page])+'</h2><p>Khu vực này sẽ được triển khai ở giai đoạn tiếp theo. / この機能は次の開発段階で実装します。</p><p>Chúng tôi sẽ kết nối dữ liệu và phân quyền trước khi bật chức năng, không hiển thị số liệu minh họa như dữ liệu thật.</p><button id="backHome" class="agent-link" style="background:none;border:0;cursor:pointer">← Quay lại tổng quan</button></div>';
  document.getElementById("backHome").addEventListener("click",()=>openPage("overview"));
