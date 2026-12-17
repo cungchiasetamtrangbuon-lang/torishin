@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Torishin AI Operating System — hệ thống quản trị nhà hàng">
+  <title>Torishin AI | Hệ thống quản trị</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="./firebase-config.js"></script>
+  <script defer src="./auth.js"></script>
+</head>
+<body>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card"><div class="brand-mark auth-mark">T</div><div class="eyebrow gold">TORISHIN AI / PRIVATE MANAGEMENT</div><h1>Đăng nhập <em>Torishin AI</em></h1><p>Chỉ dành cho chủ hệ thống và quản lý được cấp quyền.</p><button id="googleSignIn" class="google-signin" type="button"><span class="google-g">G</span> Tiếp tục với Google</button><p class="auth-status" id="authStatus">Đang kiểm tra cấu hình đăng nhập…</p><small>安全なログイン · Đăng nhập bảo mật</small></div>
+  </div>
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Torishin AI trang chủ">
+        <span class="brand-mark">T</span>
+        <span><strong>TORISHIN</strong><small>AI OPERATING SYSTEM</small></span>
+      </a>
+      <div class="branch-label">NHÀ HÀNG / 店舗</div>
+      <div class="restaurant-name">Torishin Yakitori <span>Đà Nẵng</span></div>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-page="overview"><span>▦</span><span>Tổng quan<small>ダッシュボード</small></span></button>
+        <div class="nav-caption">TRUNG TÂM ĐIỀU HÀNH</div>
+        <button class="nav-item" data-page="ceo"><span>◇</span><span>CEO – Chiến lược<small>経営・戦略</small></span></button>
+        <button class="nav-item" data-page="cfo"><span>＄</span><span>CFO – Tài chính<small>財務・会計</small></span></button>
+        <button class="nav-item" data-page="cmo"><span>↗</span><span>CMO – Marketing<small>マーケティング</small></span></button>
+        <button class="nav-item" data-page="coo"><span>⚙</span><span>COO – Vận hành<small>店舗運営</small></span></button>
+        <button class="nav-item" data-page="rnd"><span>✳</span><span>R&D – Món ăn & giá vốn<small>商品開発・原価</small></span></button>
+        <div class="nav-caption">QUẢN TRỊ HỆ THỐNG</div>
+        <button class="nav-item" data-page="team"><span>♙</span><span>Thành viên & phân quyền<small>ユーザー・権限</small></span></button>
+        <button class="nav-item" data-page="settings"><span>⚑</span><span>Cài đặt<small>設定</small></span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span>Giao diện bản thử nghiệm</span><small>接続準備中</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Mở menu">☰</button>
+        <div><div class="eyebrow">TORISHIN / MANAGEMENT</div><div class="top-title" id="pageTitle">Tổng quan điều hành</div></div>
+        <div class="top-actions"><span class="date" id="today"></span><button class="user-chip" id="userChip"><span class="avatar">AD</span><span>Quản trị viên<small>ADMINISTRATOR</small></span><span>⌄</span></button></div>
+      </header>
+
+      <section class="content">
+        <div class="welcome-row">
+          <div><div class="eyebrow gold">HỆ THỐNG QUẢN TRỊ NHÀ HÀNG / 飲食店管理システム</div><h1>Chào mừng đến với <em>Torishin AI</em></h1><p>Một trung tâm điều hành – năm trợ lý chuyên môn – cùng hướng đến hiệu quả kinh doanh.</p></div>
+          <div class="connection-pill"><span class="status-dot amber"></span><span>Dữ liệu đang chờ kết nối<br><small>データ接続待ち</small></span></div>
+        </div>
+
+        <div class="section-head"><div><h2>Bảng điều hành</h2><p>EXECUTIVE OVERVIEW · 経営概要</p></div><span class="period-tag">THÁNG 12 / 2026</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-label">Doanh thu <small>売上高</small></div><div class="metric-value">— — —</div><div class="metric-note">Chờ kết nối dữ liệu Firebase</div></article>
+          <article class="metric-card"><div class="metric-label">Chi phí <small>費用</small></div><div class="metric-value">— — —</div><div class="metric-note">Chờ xác nhận dữ liệu chi phí</div></article>
+          <article class="metric-card"><div class="metric-label">Lợi nhuận <small>利益</small></div><div class="metric-value">— — —</div><div class="metric-note">Chưa tính khi dữ liệu chưa đủ</div></article>
+          <article class="metric-card"><div class="metric-label">Tình trạng hệ thống <small>システム状況</small></div><div class="metric-value small-value">Đang thiết lập</div><div class="metric-note"><span class="status-dot amber"></span> Chưa kết nối trực tiếp</div></article>
+        </div>
+
+        <div class="section-head assistant-head"><div><h2>Trợ lý điều hành AI</h2><p>AI MANAGEMENT TEAM · AI経営チーム</p></div><span class="muted">Chọn bộ phận để xem chức năng</span></div>
+        <div class="agent-grid">
+          <button class="agent-card" data-page="ceo"><span class="agent-icon">◇</span><span class="agent-code">01 / CEO</span><strong>Giám đốc điều hành</strong><small>経営責任者</small><p>Nhìn toàn cảnh kinh doanh, xác định vấn đề và đề xuất quyết định.</p><span class="agent-link">Mở trợ lý <b>→</b></span></button>
+          <button class="agent-card" data-page="cfo"><span class="agent-icon">＄</span><span class="agent-code">02 / CFO</span><strong>Giám đốc tài chính</strong><small>財務責任者</small><p>Phân tích doanh thu, chi phí, giá vốn, lợi nhuận và dòng tiền.</p><span class="agent-link">Mở trợ lý <b>→</b></span></button>
+          <button class="agent-card" data-page="cmo"><span class="agent-icon">↗</span><span class="agent-code">03 / CMO</span><strong>Giám đốc marketing</strong><small>マーケティング責任者</small><p>Đề xuất chiến dịch thu hút khách, nội dung và chương trình bán hàng.</p><span class="agent-link">Mở trợ lý <b>→</b></span></button>
+          <button class="agent-card" data-page="coo"><span class="agent-icon">⚙</span><span class="agent-code">04 / COO</span><strong>Giám đốc vận hành</strong><small>運営責任者</small><p>Theo dõi quy trình, nhân sự, chất lượng phục vụ và hiệu suất.</p><span class="agent-link">Mở trợ lý <b>→</b></span></button>
+          <button class="agent-card" data-page="rnd"><span class="agent-icon">✳</span><span class="agent-code">05 / R&D</span><strong>Nghiên cứu & phát triển</strong><small>商品開発</small><p>Kiểm soát định lượng, giá vốn món ăn và phát triển menu.</p><span class="agent-link">Mở trợ lý <b>→</b></span></button>
+        </div>
+
+        <section class="notice-panel"><div class="notice-icon">i</div><div><strong>Nguyên tắc dữ liệu / データ管理方針</strong><p>Đây là bản giao diện khởi tạo. Chưa hiển thị số liệu giả. Khi hoàn tất kết nối, hệ thống sẽ chỉ trình bày dữ liệu thực đọc được và đánh dấu rõ những phần còn thiếu. Firebase và website Torishin hiện tại không bị thay đổi.</p></div></section>
+        <footer>TORISHIN AI OPERATING SYSTEM <span>BUILT FOR BETTER RESTAURANT MANAGEMENT · 飲食店のより良い経営のために</span></footer>
+      </section>
+    </main>
+  </div>
+  <script defer src="./app.js"></script>
+</body>
+</html>
