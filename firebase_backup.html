@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torishin - Sao lưu Firebase</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f5f8}
+body{margin:0;padding:28px 16px}.wrap{max-width:720px;margin:auto;background:white;border:1px solid #e3e7ee;border-radius:16px;padding:26px;box-shadow:0 8px 28px #1720330d}
+h1{margin:0 0 8px;font-size:24px}.sub{color:#596579;line-height:1.6}
+.warn{margin:20px 0;padding:14px 16px;border-radius:10px;background:#fff5e8;border:1px solid #f1d3a6;color:#784a0a;line-height:1.55}
+button{border:0;border-radius:10px;padding:13px 18px;background:#172033;color:white;font-weight:700;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}#status{margin-top:18px;white-space:pre-wrap;line-height:1.6;color:#243047}
+.small{font-size:13px;color:#687386;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Sao lưu dữ liệu Torishin</h1>
+<p class="sub">Công cụ này tải một bản xuất JSON của toàn bộ Firebase Realtime Database về máy tính đang sử dụng. Nó chỉ gửi yêu cầu GET để đọc dữ liệu; không ghi, sửa hoặc xóa bất kỳ dữ liệu nào.</p>
+<div class="warn"><strong>Lưu ý bảo mật:</strong> Bản sao lưu có thể chứa doanh thu, chi phí, thông tin nhân viên, chấm công và đặt bàn. Hãy lưu ở nơi riêng tư, không gửi lên nhóm chat hoặc chia sẻ công khai.</div>
+<button id="backup">Tải bản sao lưu Firebase (.json)</button>
+<div id="status" role="status"></div>
+<p class="small">Firebase project: torishin-ace11 · Endpoint: Realtime Database root · Không tải dữ liệu lên máy chủ bên thứ ba.</p>
+</main>
+<script>
+const DB='https://torishin-ace11-default-rtdb.asia-southeast1.firebasedatabase.app';
+const btn=document.getElementById('backup');
+const status=document.getElementById('status');
+btn.addEventListener('click',async()=>{
+  btn.disabled=true; status.textContent='Đang kết nối Firebase và tải bản sao lưu...';
+  try{
+    const response=await fetch(DB+'/.json?format=export',{
+      method:'GET',cache:'no-store',headers:{'Accept':'application/json'}
+    });
+    if(!response.ok) throw new Error('Firebase trả về HTTP '+response.status+'. Không có file nào được tạo.');
+    const raw=await response.text();
+    let parsed;
+    try{parsed=JSON.parse(raw)}catch{throw new Error('Phản hồi không phải JSON hợp lệ. Không có file nào được tạo.')}
+    if(parsed===null || typeof parsed!=='object') throw new Error('Firebase trả về dữ liệu rỗng hoặc sai định dạng. Hãy kiểm tra lại project.');
+    const blob=new Blob([JSON.stringify(parsed,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    a.href=url;a.download='torishin-firebase-backup-'+stamp+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    const keys=Object.keys(parsed);
+    status.textContent='Đã tạo file sao lưu và gửi lệnh tải về.\nKích thước: '+blob.size.toLocaleString('vi-VN')+' bytes\nCác nhánh cấp cao: '+keys.join(', ')+'\n\nHãy kiểm tra thư mục Downloads và giữ ít nhất 2 bản sao ở nơi an toàn. Chưa có thay đổi nào được thực hiện trên Firebase.';
+  }catch(err){
+    status.textContent='SAO LƯU CHƯA THÀNH CÔNG\n'+(err&&err.message?err.message:String(err))+'\n\nKhông thay đổi dữ liệu Firebase. Hãy gửi lại ảnh thông báo lỗi để kiểm tra.';
+  }finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
