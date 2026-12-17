@@ -72,3 +72,29 @@ Important: the existing Firebase Realtime Database Rules are public read/write. 
 
 ## Not yet implemented
 This document is a design specification. No login is active, no user has been provisioned, no email invitation has been sent, and no production Firebase Rules or live data have been changed.
+
+## Google sign-in selection and Firebase setup
+The selected sign-in method is Google via Firebase Authentication.
+- Enable Google provider in Firebase Console → Authentication → Sign-in method.
+- Register the final dashboard hostname in Authentication → Settings → Authorized domains.
+- Create/register a Firebase Web App in Project settings → General → Your apps.
+- Copy only the Web App config values into `firebase-config.js`: apiKey, authDomain, projectId, appId, and the existing databaseURL.
+- Firebase Web App config is public client configuration; it is not a server credential. Never add service-account JSON or private keys.
+- The existing project ID is `torishin-ace11`; confirm the actual authDomain and appId from Firebase Console rather than guessing.
+- Test Google sign-in only on the final authorized HTTPS domain (localhost may be used for local development).
+
+## Current Google sign-in scaffold status
+- A Google sign-in screen and Firebase Auth client scaffold have been added.
+- `firebase-config.js` intentionally contains placeholders until the owner supplies the actual Web App configuration from Firebase Console.
+- The frontend calls `POST /api/session` after Google authentication and fails closed if the backend does not approve the session.
+- The protected `/api/session` endpoint, role registry, admin user-management API, and protected CFO data API are not yet deployed. Therefore the app is not yet usable for real financial data.
+- Do not bypass this server-side check or reveal the dashboard when the API is unavailable.
+
+## Required backend implementation before launch
+Implement a separate Cloudflare Worker API that:
+1. Verifies Firebase ID tokens server-side (use a maintained verifier or Firebase Identity Toolkit `accounts:lookup` with a server-held Web API key, then verify email and UID).
+2. Resolves roles from a server-side access registry (for example, Cloudflare KV) and denies unknown users by default.
+3. Bootstraps the initial administrator once using a guarded server-side process; never trust a client-provided role or email claim alone.
+4. Proxies read-only financial requests to the existing MCP endpoint using the MCP bearer token held only as a Worker Secret.
+5. Exposes only authorized CFO data and never returns payroll or personal staff records.
+6. Provides admin-only invite/approve/revoke operations, with audit logging.
