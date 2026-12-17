@@ -27,3 +27,14 @@ Không cấp quyền xem lương, thông tin cá nhân hoặc dữ liệu nhân 
 
 ## Triển khai
 Prototype này chưa được deploy. Cần hoàn thiện API bảo vệ bí mật và đăng nhập trước khi công khai cho đội ngũ. Không thay đổi website hiện tại hoặc Firebase Rules.
+
+## Google sign-in setup (owner action required)
+1. Open Firebase Console for project `torishin-ace11`.
+2. Go to Authentication → Sign-in method → enable Google.
+3. In Authentication → Settings → Authorized domains, add the final dashboard hostname after deployment.
+4. In Project settings → General → Your apps, create/register a Web App if one does not exist.
+5. Copy the Web App's `apiKey`, `authDomain`, and `appId` into `firebase-config.js`. Keep `projectId` as `torishin-ace11` and the existing `databaseURL`.
+6. Do not paste service-account JSON, private keys, or the Cloudflare MCP token into this file or the browser.
+7. The Google sign-in UI is fail-closed: after Google authentication it calls `POST /api/session`. Until the protected backend session endpoint and server-side role registry are deployed, it will refuse access. This is intentional.
+
+The initial admin email is documented only in the access-control design. Manager accounts can be added later through an admin-only user management feature after the backend is ready.
