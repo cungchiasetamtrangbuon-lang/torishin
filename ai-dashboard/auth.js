@@ -54,6 +54,8 @@
         if (userLabel) userLabel.innerHTML = (session.displayName || user.email) + "<small>" + String(session.role).toUpperCase() + "</small>";
         if (avatar) avatar.textContent = (session.displayName || user.email || "U").slice(0, 2).toUpperCase();
         window.TORISHIN_SESSION = { role: session.role, email: user.email };
+        if (session.role !== "admin") document.querySelectorAll('[data-page="team"], [data-page="settings"]').forEach(el => el.hidden = true);
+        document.getElementById("userChip")?.addEventListener("click", async () => { await auth.signOut(); window.location.reload(); });
       }).catch(async error => {
         await auth.signOut();
         screen.hidden = false;
