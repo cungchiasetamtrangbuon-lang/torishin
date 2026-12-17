@@ -71,3 +71,39 @@ Sửa địa chỉ, số điện thoại, giờ mở cửa, ngày nghỉ trong k
 1. Vào https://business.google.com (hoặc tìm "Torishin" trên Google khi đang đăng nhập tài khoản chủ quán).
 2. Chọn **Chỉnh sửa hồ sơ** → **Đặt chỗ / Reservations** (hoặc mục **Đường liên kết** → **Đặt chỗ**).
 3. Dán link `booking.html` ở trên → Lưu. Google duyệt xong, nút **Đặt bàn** sẽ hiện trên Google Maps.
+
+
+## Torishin AI API (read-only)
+
+A separate read-only API is available in `ai-api.js`. It does not replace or modify the existing revenue dashboard or the existing sync server.
+
+### Deploy as a separate Render Web Service
+
+- Repository: this repository
+- Branch: `feature/read-only-ai-api` (or merge this branch after review)
+- Build command: `npm install`
+- Start command: `npm run start:ai-api`
+- Environment: Node 18 or newer
+
+Set these Render environment variables:
+
+- `TORISHIN_AI_API_TOKEN`: a randomly generated secret of at least 32 characters. Keep it private.
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: the full JSON contents of a Firebase service-account key. Add it only in Render Environment settings; never commit it to GitHub or place it in frontend code.
+- `FIREBASE_DATABASE_URL`: `https://torishin-ace11-default-rtdb.asia-southeast1.firebasedatabase.app`
+
+The service account is privileged and Firebase Admin SDK bypasses Realtime Database security rules. Use a dedicated service account, keep its key private, and restrict access to the Render service. The API itself only implements GET routes and only returns approved financial fields; it does not expose payroll, attendance, booking data or personal staff records. Rotate the service-account key and API token if they are ever exposed.
+
+### Read-only endpoints
+
+All endpoints except health require `Authorization: Bearer <TORISHIN_AI_API_TOKEN>`.
+
+- `GET /health` — service health (no sensitive data)
+- `GET /v1/months` — available month metadata
+- `GET /v1/month/T12` — approved monthly financial arrays (replace T12 with T1–T12)
+- `GET /v1/revenue?month=T12` — daily revenue values for a month
+
+There are no POST, PUT, PATCH or DELETE routes. The API reads Firebase paths only; it does not write to Firebase.
+
+### Important
+
+This branch adds the API code only. It does not deploy a Render service, create Firebase credentials, change Firebase rules, or connect the AI plugin automatically. Complete the Render environment setup before using it.
