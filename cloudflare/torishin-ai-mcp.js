@@ -3,7 +3,7 @@
  * Read-only access to approved financial data in Firebase Realtime Database.
  *
  * No Firebase writes are performed by this worker.
- * Configure TORISHIN_AI_TOKEN as a Cloudflare Worker secret before deployment.
+ * Configure TORISHIN_AI_TOKEN and GEMINI_API_KEY as Cloudflare Worker secrets before deployment.
  */
 
 const FIREBASE_BASE =
@@ -22,6 +22,19 @@ const TOOLS = [
       type: "object",
       properties: { month: { type: "string", pattern: "^T([1-9]|1[0-2])$", description: "Month ID, e.g. T12" } },
       required: ["month"],
+      additionalProperties: false
+    }
+  },
+  {
+    name: "ask_ceo",
+    description: "Ask Torishin CEO AI to analyze one month's approved financial data and answer a management question. Payroll, attendance, bookings and staff personal data are never included.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        month: { type: "string", pattern: "^T([1-9]|1[0-2])$", description: "Month ID, e.g. T12" },
+        question: { type: "string", minLength: 3, maxLength: 1500, description: "Management question in Vietnamese." }
+      },
+      required: ["month", "question"],
       additionalProperties: false
     }
   },
@@ -72,7 +85,52 @@ function validateMonth(value) {
   return typeof value === "string" && /^T([1-9]|1[0-2])$/.test(value);
 }
 
-async function runTool(name, args) {
+async function askGemini(env, month, financials, question) {
+  const apiKey = env.GEMINI_API_KEY || "";
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on this Worker");
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const prompt = [
+    "Bạn là CEO cố vấn điều hành của nhà hàng Torishin Yakitori tại Đà Nẵng.",
+    "Phân tích dữ liệu tài chính được cung cấp và trả lời bằng tiếng Việt, ngắn gọn, thực tế.",
+    "Không bịa số liệu, không tự coi dữ liệu thiếu là 0, không khẳng định lợi nhuận ròng nếu chưa có đủ tiền thuê, lương, bảo hiểm, điện nước, thuế và các khoản liên quan.",
+    "Phân biệt rõ số liệu quan sát được, giả thuyết và đề xuất. Nếu dữ liệu không đủ, nói rõ cần bổ sung gì.",
+    "Ưu tiên đề xuất hành động cụ thể, có thứ tự ưu tiên và giải thích dựa trên dữ liệu.",
+    "Kỳ báo cáo: " + month,
+    "Dữ liệu tài chính được phép sử dụng (JSON): " + JSON.stringify(financials),
+    "Câu hỏi của quản lý: " + question
+  ].join("\\n\\n");
+
+  const response = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 1200 }
+      })
+    }
+  );
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = payload && payload.error && payload.error.message
+      ? payload.error.message
+      : "Gemini API returned HTTP " + response.status;
+    throw new Error("Gemini API error: " + message);
+  }
+  const answer = (payload.candidates || [])
+    .flatMap(candidate => candidate.content && candidate.content.parts ? candidate.content.parts : [])
+    .map(part => part.text || "")
+    .join("\\n")
+    .trim();
+  if (!answer) throw new Error("Gemini returned an empty response");
+  return { month, model: payload.modelVersion || model, answer };
+}
+
+async function runTool(name, args, env) {
   if (name === "get_month_list") {
     const months = await firebaseGet("torishin_rev/months");
     return { months: months || [] };
@@ -84,7 +142,23 @@ async function runTool(name, args) {
     const data = await firebaseGet("torishin_rev/data/" + month);
     if (!data) throw new Error("No data found for " + month);
 
-    if (name === "get_daily_revenue") {
+    if (name === "ask_ceo") {
+    const month = args && args.month;
+    const question = args && args.question;
+    if (!validateMonth(month)) throw new Error("month must be T1 through T12");
+    if (typeof question !== "string" || question.trim().length < 3 || question.length > 1500) {
+      throw new Error("question must be between 3 and 1500 characters");
+    }
+    const data = await firebaseGet("torishin_rev/data/" + month);
+    if (!data) throw new Error("No data found for " + month);
+    const financials = {};
+    for (const key of ["doanhThu", "thucPham", "ruou", "chiKhac"]) {
+      if (Object.prototype.hasOwnProperty.call(data, key)) financials[key] = data[key];
+    }
+    return await askGemini(env, month, financials, question.trim());
+  }
+
+  if (name === "get_daily_revenue") {
       return { month, dailyRevenue: data.doanhThu || [] };
     }
 
@@ -141,7 +215,7 @@ async function handleMcp(request, env) {
 
     if (message.method === "tools/call") {
       const params = message.params || {};
-      const output = await runTool(params.name, params.arguments || {});
+      const output = await runTool(params.name, params.arguments || {}, env);
       return mcpResult(id, {
         content: [{ type: "text", text: JSON.stringify(output) }],
         structuredContent: output,
