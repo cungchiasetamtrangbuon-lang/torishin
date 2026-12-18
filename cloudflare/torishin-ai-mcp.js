@@ -136,29 +136,21 @@ async function runTool(name, args, env) {
     return { months: months || [] };
   }
 
-  if (name === "get_month_financials" || name === "get_daily_revenue") {
+  if (name === "get_month_financials" || name === "get_daily_revenue" || name === "ask_ceo") {
     const month = args && args.month;
     if (!validateMonth(month)) throw new Error("month must be T1 through T12");
-    const data = await firebaseGet("torishin_rev/data/" + month);
-    if (!data) throw new Error("No data found for " + month);
 
     if (name === "ask_ceo") {
-    const month = args && args.month;
-    const question = args && args.question;
-    if (!validateMonth(month)) throw new Error("month must be T1 through T12");
-    if (typeof question !== "string" || question.trim().length < 3 || question.length > 1500) {
-      throw new Error("question must be between 3 and 1500 characters");
+      const question = args && args.question;
+      if (typeof question !== "string" || question.trim().length < 3 || question.length > 1500) {
+        throw new Error("question must be between 3 and 1500 characters");
+      }
     }
+
     const data = await firebaseGet("torishin_rev/data/" + month);
     if (!data) throw new Error("No data found for " + month);
-    const financials = {};
-    for (const key of ["doanhThu", "thucPham", "ruou", "chiKhac"]) {
-      if (Object.prototype.hasOwnProperty.call(data, key)) financials[key] = data[key];
-    }
-    return await askGemini(env, month, financials, question.trim());
-  }
 
-  if (name === "get_daily_revenue") {
+    if (name === "get_daily_revenue") {
       return { month, dailyRevenue: data.doanhThu || [] };
     }
 
@@ -167,6 +159,11 @@ async function runTool(name, args, env) {
     for (const key of ["doanhThu", "thucPham", "ruou", "chiKhac"]) {
       if (Object.prototype.hasOwnProperty.call(data, key)) financials[key] = data[key];
     }
+
+    if (name === "ask_ceo") {
+      return await askGemini(env, month, financials, args.question.trim());
+    }
+
     return { month, financials };
   }
 
