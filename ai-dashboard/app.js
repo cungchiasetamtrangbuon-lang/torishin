@@ -34,3 +34,134 @@ function openPage(page){
 }
 function wire(){document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>openPage(el.dataset.page)));document.getElementById("menuToggle")?.addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));}
 wire();
+
+/* ===== Dữ liệu thật từ Firebase (chỉ đọc) ===== */
+const DB="https://torishin-ace11-default-rtdb.asia-southeast1.firebasedatabase.app/torishin_rev";
+let live=null, liveErr="", sel=null, page="overview";
+const money=n=>Math.round(n).toLocaleString("vi-VN")+" ₫";
+const val=v=>{const x=v&&typeof v==="object"?(v.v??v.val??v.amount):v;return Number(x)||0};
+const sumRow=r=>Object.values(r||{}).reduce((s,v)=>s+val(v),0);
+function monthStats(m){
+  const d=live.data[m.id]||{}, days=[];
+  for(let i=0;i<m.days;i++){
+    const rev=val(d.doanhThu?.[i]?.rev), food=sumRow(d.thucPham?.[i]), drink=sumRow(d.ruou?.[i]);
+    if(rev||food||drink) days.push({day:i+1,rev,food,drink});
+  }
+  const t=k=>days.reduce((s,x)=>s+x[k],0), rev=t("rev"), food=t("food"), drink=t("drink");
+  const sold=days.filter(x=>x.rev);
+  return {days,rev,food,drink,cost:food+drink,gross:rev-food-drink,rate:rev?(food+drink)/rev*100:null,avg:sold.length?rev/sold.length:0,sold};
+}
+const months=()=>Object.values(live.months||{}).filter(m=>m&&live.data[m.id]).sort((a,b)=>a.year-b.year||a.num-b.num);
+function current(){
+  const all=months();
+  return all.find(m=>m.id===sel)||[...all].reverse().find(m=>monthStats(m).rev)||all[all.length-1];
+}
+function findings(m,s){
+  const out=[];
+  if(!s.sold.length) return ["Kỳ này chưa có doanh thu được nhập."];
+  if(s.rate>35) out.push(`Tiền mua hàng chiếm ${s.rate.toFixed(1)}% doanh thu (ngưỡng tạm 35%). Kiểm tra tồn kho, hao hụt và giá nhập.`);
+  if(!s.cost) out.push("Chưa nhập chi phí mua hàng, chưa đánh giá được lãi gộp.");
+  const prev=months()[months().indexOf(m)-1];
+  if(prev){const p=monthStats(prev);if(p.avg){const c=(s.avg/p.avg-1)*100;out.push(`Doanh thu trung bình ngày ${c>=0?"tăng":"giảm"} ${Math.abs(c).toFixed(1)}% so với ${prev.id}.`);}}
+  const low=s.sold.filter(x=>x.rev<s.avg*0.6).map(x=>x.day);
+  if(low.length) out.push(`Ngày bán yếu (dưới 60% trung bình): ${low.join(", ")}.`);
+  const last=s.sold[s.sold.length-1].day, miss=[];
+  for(let i=1;i<last;i++) if(!s.sold.some(x=>x.day===i)) miss.push(i);
+  if(miss.length) out.push(`Thiếu doanh thu ngày: ${miss.join(", ")} (ngày nghỉ hoặc chưa nhập).`);
+  return out;
+}
+function paint(){
+  if(page!=="overview"&&page!=="cfo"&&page!=="ceo") return;
+  const set=(el,t)=>{if(el)el.textContent=t};
+  const m=live&&current();
+  if(!m){
+    const msg=liveErr||(live?"Firebase chưa có dữ liệu tháng nào":"Đang tải dữ liệu…");
+    document.querySelectorAll(".metric-note").forEach(e=>e.textContent=msg);
+    return;
+  }
+  const s=monthStats(m), label=`${m.id}/${m.year}`;
+  if(page==="overview"){
+    const v=document.querySelectorAll(".metric-value"), n=document.querySelectorAll(".metric-note");
+    [money(s.rev),money(s.cost),money(s.gross),"Đã kết nối"].forEach((t,i)=>set(v[i],t));
+    [`${label} · ${s.sold.length} ngày có doanh thu`,"Thực phẩm + đồ uống","Lãi gộp, chưa trừ lương, thuê, điện nước","Đọc từ Firebase"].forEach((t,i)=>set(n[i],t));
+  }
+  if(page==="cfo"){
+    const pick=document.getElementById("cfoMonth");
+    pick.replaceChildren(...months().map(x=>new Option(`Tháng ${x.num} / ${x.year}`,x.id,false,x.id===m.id)));
+    pick.onchange=()=>{sel=pick.value;paint()};
+    const map={cfoRevenue:s.rev,cfoCosts:s.cost,cfoProfit:s.gross,cfoFood:s.food,cfoDrink:s.drink,cfoTotal:s.cost};
+    Object.entries(map).forEach(([id,x])=>set(document.getElementById(id),money(x)));
+    set(document.getElementById("cfoCostRate"),s.rate===null?"—":s.rate.toFixed(1)+"%");
+    set(document.getElementById("cfoOther"),"Chưa có dữ liệu");
+    set(document.querySelector(".data-footnote"),"Lợi nhuận hiển thị là lãi gộp: chưa trừ lương, thuê, điện nước.");
+    document.getElementById("cfoDailyRows").replaceChildren(...s.days.map(x=>{
+      const tr=document.createElement("tr");
+      [`${x.day}/${m.num}`,money(x.rev),"—","—","—",x.rev?"Đã nhập":"Thiếu doanh thu"].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
+      return tr;
+    }));
+    const box=document.querySelector(".ai-empty");
+    box.replaceChildren(...findings(m,s).map(t=>{const p=document.createElement("p");p.textContent=t;return p}));
+    set(document.querySelector(".badge-soft"),"Phân tích tự động theo quy tắc");
+  }
+  if(page==="ceo"){
+    const box=document.querySelector(".page-placeholder");
+    const h=document.createElement("h2"), ul=document.createElement("ul"), b=document.createElement("button");
+    h.textContent=`Tình hình ${label}`;
+    findings(m,s).forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.append(li)});
+    b.className="agent-link"; b.textContent="Sao chép báo cáo để hỏi AI";
+    b.onclick=()=>navigator.clipboard.writeText(`Bạn là CEO điều hành nhà hàng yakitori. Đề xuất 3 việc ưu tiên, nói rõ dữ liệu còn thiếu.\nKỳ ${label}: doanh thu ${money(s.rev)}, mua hàng ${money(s.cost)}, lãi gộp ${money(s.gross)}.\n${findings(m,s).join("\n")}`).then(()=>b.textContent="Đã sao chép");
+    box.replaceChildren(h,ul,b);
+  }
+}
+const baseOpen=openPage;
+openPage=p=>{page=p;baseOpen(p);paint()};
+async function load(){
+  try{
+    const get=async k=>{const r=await fetch(`${DB}/${k}.json`);if(!r.ok)throw new Error(r.status);return r.json()};
+    const [mo,data]=await Promise.all([get("months"),get("data")]);
+    live={months:mo||{},data:data||{}}; liveErr="";
+  }catch(e){liveErr="Không đọc được Firebase ("+e.message+")";}
+  paint();
+}
+paint(); load(); setInterval(load,300000);
+
+/* ===== Bộ não AI (gọi qua Cloudflare Worker) ===== */
+const BRAIN_URL="https://torishin-brain.cungchiasetamtrangbuon.workers.dev/"; // dán địa chỉ Worker vào đây
+const ROLES={ceo:"CEO",cfo:"CFO",cmo:"CMO",coo:"COO",rnd:"R&D"}, answers={};
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+function brainPanel(role){
+  const panel=node("section"); panel.className="panel"; panel.style.cssText="padding:18px;margin-top:16px";
+  const q=node("textarea"), ask=node("button","Hỏi "+ROLES[role]), out=node("div"), list=node("div");
+  q.placeholder="Câu hỏi (để trống để AI tự đánh giá)"; q.style.cssText="width:100%;min-height:70px;font:inherit;padding:8px;box-sizing:border-box";
+  ask.className="agent-link"; out.style.cssText="white-space:pre-wrap;margin:12px 0";
+  function drawTasks(){
+    const tasks=store.get("ts_tasks",[]);
+    list.replaceChildren(node("h3","Việc đã giao"),...tasks.map((t,i)=>{const p=node("p",(t.done?"✓ ":"• ")+t.text+" "),b=node("button",t.done?"Mở lại":"Xong"),x=node("button","Xóa");
+      b.onclick=()=>{t.done=!t.done;store.set("ts_tasks",tasks);drawTasks()};x.onclick=()=>{tasks.splice(i,1);store.set("ts_tasks",tasks);drawTasks()};p.append(b,x);return p}));
+  }
+  function show(){
+    const text=answers[role]||""; out.replaceChildren(node("div",text.replace(/^VIỆC:.*$/gm,"").trim()));
+    (text.match(/^VIỆC:.*$/gm)||[]).forEach(line=>{const t=line.slice(5).trim(),p=node("p",t+" "),b=node("button","Duyệt");
+      b.onclick=()=>{store.set("ts_tasks",[...store.get("ts_tasks",[]),{text:t,done:false}]);b.disabled=true;drawTasks()};p.append(b);out.append(p)});
+  }
+  ask.onclick=async()=>{
+    if(!BRAIN_URL){out.textContent="Chưa cài địa chỉ bộ não (BRAIN_URL).";return}
+    if(!live){out.textContent="Chưa tải được số liệu.";return}
+    let code=store.get("ts_code","")||prompt("Nhập mã quản lý"); if(!code)return;
+    ask.disabled=true; out.textContent="Đang phân tích…";
+    try{
+      const data=months().slice(-3).map(m=>{const s=monthStats(m);return{thang:`${m.num}/${m.year}`,doanh_thu:s.rev,thuc_pham:s.food,do_uong:s.drink,ngay:s.days.map(d=>[d.day,d.rev,d.food,d.drink])}});
+      const r=await fetch(BRAIN_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,role,question:q.value,data,tasks:store.get("ts_tasks",[])})});
+      const j=await r.json();
+      if(r.status===401)store.set("ts_code",""); else store.set("ts_code",code);
+      if(!r.ok)throw new Error(j.error||r.status);
+      answers[role]=j.text; show();
+    }catch(e){out.textContent="Lỗi: "+e.message}
+    ask.disabled=false;
+  };
+  panel.append(node("h2","Bộ não AI · "+ROLES[role]),q,ask,out,list); drawTasks(); show();
+  return panel;
+}
+const paintedOpen=openPage;
+openPage=p=>{paintedOpen(p);if(ROLES[p]){if(p!=="ceo"&&p!=="cfo")document.querySelector(".page-placeholder")?.replaceChildren();content.append(brainPanel(p))}};
