@@ -137,21 +137,27 @@ function brainPanel(role){
   const panel=node("section"); panel.className="panel"; panel.style.cssText="padding:18px;margin-top:16px";
   const q=node("textarea"), ask=node("button","Hỏi "+ROLES[role]), out=node("div"), list=node("div");
   q.placeholder="Câu hỏi (để trống để AI tự đánh giá)"; q.style.cssText="width:100%;min-height:70px;font:inherit;padding:8px;box-sizing:border-box";
-  ask.className="agent-link"; out.style.cssText="white-space:pre-wrap;margin:12px 0";
+  ask.style.cssText="font:inherit;font-weight:600;padding:8px 18px;background:#a8321f;color:#fff;border:0;border-radius:6px;cursor:pointer"; out.style.cssText="white-space:pre-wrap;margin:12px 0";
   let file=null;
   const pickBox=node("div"), pick=node("input"), info=node("p");
   pick.type="file"; pick.accept=".xlsx,.xls,.csv";
   pick.onchange=async()=>{
-    file=null; const f=pick.files[0]; if(!f){info.textContent="";return}
+    file=null; sheets.hidden=true; const f=pick.files[0]; if(!f){info.textContent="";return}
     info.textContent="Đang đọc file…";
     try{
       const X=await loadXLSX(), wb=X.read(await f.arrayBuffer());
-      const all=wb.SheetNames.map(n=>"## "+n+"\n"+X.utils.sheet_to_csv(wb.Sheets[n],{blankrows:false}).replace(/,+$/gm,"")).join("\n");
-      file={ten_file:f.name,noi_dung:all.slice(0,18000)};
-      info.textContent=all.length>18000?"File dài: AI chỉ đọc được phần đầu. Hãy tách nhỏ để phân tích đủ.":"Đã đọc "+wb.SheetNames.length+" sheet. Bấm Hỏi R&D.";
+      const csv=n=>"## "+n+"\n"+X.utils.sheet_to_csv(wb.Sheets[n],{blankrows:false}).replace(/,+$/gm,"");
+      const use=()=>{
+        const names=sheets.value?[sheets.value]:wb.SheetNames, all=names.map(csv).join("\n");
+        file={ten_file:f.name,noi_dung:all.slice(0,100000)};
+        info.textContent=all.length>100000?"Phần đã chọn quá dài ("+all.length+" ký tự): hãy chọn từng sheet.":"Đã đọc "+names.length+" sheet ("+all.length+" ký tự). Bấm Hỏi R&D.";
+      };
+      sheets.replaceChildren(new Option("Tất cả sheet",""),...wb.SheetNames.map(n=>new Option(n,n)));
+      sheets.onchange=use; sheets.hidden=false; use();
     }catch(e){info.textContent="Không đọc được file: "+e.message}
   };
-  pickBox.append(node("p","File cost (Excel hoặc CSV)"),pick,info);
+  const sheets=node("select"); sheets.hidden=true; sheets.style.cssText="display:block;margin-top:8px;font:inherit;padding:4px";
+  pickBox.append(node("p","File cost (Excel hoặc CSV)"),pick,sheets,info);
   function drawTasks(){
     const tasks=store.get("ts_tasks",[]);
     list.replaceChildren(node("h3","Việc đã giao"),...tasks.map((t,i)=>{const p=node("p",(t.done?"✓ ":"• ")+t.text+" "),b=node("button",t.done?"Mở lại":"Xong"),x=node("button","Xóa");
