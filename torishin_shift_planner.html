@@ -464,7 +464,7 @@ const STAFF=[
   {id:'trung', name:'Trung',  jp:'チュン',type:'main',base:12000000,hex:'#5b30a0',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[4,11,18,25,30]},
   {id:'thuy',  name:'Thúy',  jp:'トゥイ',type:'main',base:10000000,hex:'#1a7a45',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[5,12,19,26]},
   {id:'khuong',name:'Khương',jp:'クオン',type:'main',base:10000000,hex:'#1840a0',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[3,10,17,24]},
-  {id:'kha',   name:'Khá',   jp:'カー',  type:'main',base:10000000,hex:'#b05010',ds:15,  de:26,  fix:true, defaultBreak:30, requestedOff:[2,9,16,23], kiboHours:{}},
+  {id:'kha',   name:'Khá',   jp:'カー',  type:'pt',  rate:33000,   hex:'#b05010',ds:17.5,de:23,  fix:false,defaultBreak:0,  availableDays:[1,3,4], requestedOff:[], kiboHours:{}},
   {id:'tham',  name:'Thắm',  jp:'タム',  type:'pt',  rate:33000,   hex:'#982068',ds:18.5,de:23,  fix:false,defaultBreak:0,  requestedOff:[], kiboHours:{}, weekendFree:true},
   {id:'nhi',   name:'Nhi',   jp:'ニー',  type:'pt',  rate:30000,   hex:'#a81818',ds:18.5,de:23,  fix:false,defaultBreak:0,  requestedOff:[], kiboHours:{}},
 ];
@@ -741,7 +741,7 @@ function buildDefault(){
       // Chỉ xếp PT bằng phần thiếu so với số NVCT thực tế có mặt.
       const targetCount=(w>=1&&w<=4)?4:5;
       const ptNeeded=Math.max(0,targetCount-mainCount);
-      const ptPool=STAFF.filter(s=>s.type==='pt');
+      const ptPool=STAFF.filter(s=>s.type==='pt'&&(!Array.isArray(s.availableDays)||s.availableDays.includes(w)));
       let ptAssigned=0, ptIndex=0;
       while(ptAssigned<ptNeeded&&ptIndex<ptPool.length){
         const pt=ptPool[ptIndex++];
