@@ -464,7 +464,7 @@ const STAFF=[
   {id:'trung', name:'Trung',  jp:'チュン',type:'main',base:12000000,hex:'#5b30a0',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[4,11,18,25,30]},
   {id:'thuy',  name:'Thúy',  jp:'トゥイ',type:'main',base:10000000,hex:'#1a7a45',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[5,12,19,26]},
   {id:'khuong',name:'Khương',jp:'クオン',type:'main',base:10000000,hex:'#1840a0',ds:14.5,de:26,  fix:true, defaultBreak:30, requestedOff:[3,10,17,24]},
-  {id:'kha',   name:'Khá',   jp:'カー',  type:'pt',  rate:33000,   hex:'#b05010',ds:17.5,de:23,  fix:false,defaultBreak:0,  availableDays:[1,3,4], requestedOff:[], kiboHours:{}},
+  {id:'kha',   name:'Khá',   jp:'カー',  type:'pt',  rate:33000,   hex:'#b05010',ds:17.5,de:23,  fix:false,defaultBreak:0,  availableDays:[0,1,2,3,4,5,6], requestedOff:[], kiboHours:{}},
   {id:'tham',  name:'Thắm',  jp:'タム',  type:'pt',  rate:33000,   hex:'#982068',ds:18.5,de:23,  fix:false,defaultBreak:0,  requestedOff:[], kiboHours:{}, weekendFree:true},
   {id:'nhi',   name:'Nhi',   jp:'ニー',  type:'pt',  rate:30000,   hex:'#a81818',ds:18.5,de:23,  fix:false,defaultBreak:0,  requestedOff:[], kiboHours:{}},
 ];
@@ -472,11 +472,11 @@ const STAFF=[
 // sched[day] = [{staffId,start,end,breakMin,note}]
 let sched={};
 
-// Khá là PT từ tháng 01/2027: chỉ làm T2, T4, T5, 17:30–23:00.
+// Khá là PT từ tháng 01/2027: ưu tiên mọi ngày (trừ ngày kibo nghỉ), 17:30–23:00.
 function enforceKhaOfficial(){
   const kha=STAFF.find(s=>s.id==='kha');
   if(kha){
-    Object.assign(kha,{type:'pt',rate:33000,ds:17.5,de:23,fix:false,defaultBreak:0,availableDays:[1,3,4]});
+    Object.assign(kha,{type:'pt',rate:33000,ds:17.5,de:23,fix:false,defaultBreak:0,availableDays:[0,1,2,3,4,5,6]});
     delete kha.base;
   }
 }
@@ -723,7 +723,7 @@ function buildDefault(){
       };
       let mainCount=0;
       STAFF.filter(s=>s.type==='main').forEach(s=>{if(addShift(s.id,s.ds||15,LAST,s.defaultBreak??30))mainCount++;});
-      // Từ 01/2027: ưu tiên cố định Khá vào T2, T4, T5 trước khi xếp PT khác.
+      // Từ 01/2027: ưu tiên Khá mọi ngày (trừ kibo nghỉ) trước khi xếp PT khác.
       const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1);
       let khaAssigned=0;
       const kha=gs('kha');
