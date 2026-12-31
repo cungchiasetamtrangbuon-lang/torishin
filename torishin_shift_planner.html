@@ -472,7 +472,7 @@ const STAFF=[
 // sched[day] = [{staffId,start,end,breakMin,note}]
 let sched={};
 
-// Khá là PT đặc biệt: có thể xếp mọi ngày (trừ ngày kibo nghỉ), 15:00–25:00.
+// Khá: T2/T4/T5 làm 17:30–23:00; các ngày còn lại có thể xếp 15:00–25:00.
 function enforceKhaOfficial(){
   const kha=STAFF.find(s=>s.id==='kha');
   if(kha){
@@ -723,12 +723,14 @@ function buildDefault(){
       };
       let mainCount=0;
       STAFF.filter(s=>s.type==='main').forEach(s=>{if(addShift(s.id,s.ds||15,LAST,s.defaultBreak??30))mainCount++;});
-      // Từ 01/2027: ưu tiên Khá mọi ngày, ca đặc biệt 15:00–25:00, trước khi xếp PT khác.
+      // Từ 01/2027: ưu tiên Khá; T2/T4/T5 17:30–23:00, ngày còn lại 15:00–25:00.
       const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1);
       let khaAssigned=0;
       const kha=gs('kha');
       if(applyKhaAvailability&&kha&&kha.type==='pt'&&Array.isArray(kha.availableDays)&&kha.availableDays.includes(w)){
-        if(addShift('kha',15,25,0))khaAssigned=1;
+        const khaStart=[1,3,4].includes(w)?17.5:15;
+        const khaEnd=[1,3,4].includes(w)?23:25;
+        if(addShift('kha',khaStart,khaEnd,0))khaAssigned=1;
       }
       // Định biên: T2-T5 cần 4 người; T6-CN cần 5 người.
       // Sau khi xếp Khá trước, chỉ bổ sung PT khác nếu vẫn thiếu định biên.
