@@ -727,7 +727,10 @@ function buildDefault(){
       // Chỉ xếp PT bằng phần thiếu so với số NVCT thực tế có mặt.
       const targetCount=(w>=1&&w<=4)?4:5;
       const ptNeeded=Math.max(0,targetCount-mainCount);
-      const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1); const ptPool=STAFF.filter(s=>s.type==='pt'&&(!applyKhaAvailability||s.id!=='kha'||!Array.isArray(s.availableDays)||s.availableDays.includes(w)));
+      const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1);
+      // Ưu tiên Khá trước các PT khác; chỉ xếp Khá vào T2, T4, T5 từ 01/2027.
+      const ptPool=STAFF.filter(s=>s.type==='pt'&&(!applyKhaAvailability||s.id!=='kha'||!Array.isArray(s.availableDays)||s.availableDays.includes(w)))
+        .sort((a,b)=>(a.id==='kha'?-1:0)-(b.id==='kha'?-1:0));
       let ptAssigned=0, ptIndex=0;
       while(ptAssigned<ptNeeded&&ptIndex<ptPool.length){
         const pt=ptPool[ptIndex++];
