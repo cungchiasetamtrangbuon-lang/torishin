@@ -472,11 +472,11 @@ const STAFF=[
 // sched[day] = [{staffId,start,end,breakMin,note}]
 let sched={};
 
-// Khá là PT từ tháng 01/2027: ưu tiên mọi ngày (trừ ngày kibo nghỉ), 17:30–23:00.
+// Khá là PT đặc biệt: có thể xếp mọi ngày (trừ ngày kibo nghỉ), 15:00–25:00.
 function enforceKhaOfficial(){
   const kha=STAFF.find(s=>s.id==='kha');
   if(kha){
-    Object.assign(kha,{type:'pt',rate:33000,ds:17.5,de:23,fix:false,defaultBreak:0,availableDays:[0,1,2,3,4,5,6]});
+    Object.assign(kha,{type:'pt',rate:33000,ds:15,de:25,fix:false,defaultBreak:0,availableDays:[0,1,2,3,4,5,6]});
     delete kha.base;
   }
 }
@@ -717,18 +717,18 @@ function buildDefault(){
         const minS=(pt&&pt.weekendFree&&(w===0||w===6))?s:(pt&&pt.ds||s);
         const actualS=kh&&kh.start!=null?kh.start:Math.max(s,minS);
         const requestedE=kh&&kh.end!=null?kh.end:e;
-        const actualE=Math.min(requestedE,pt&&pt.type==='pt'?23:(pt&&pt.de?pt.de:e));
+        const actualE=Math.min(requestedE,id==='kha'?25:(pt&&pt.type==='pt'?23:(pt&&pt.de?pt.de:e)));
         sched[d].push({staffId:id,start:actualS,end:actualE,breakMin:brk||0,note:kh?'⏱特':''});
         return true;
       };
       let mainCount=0;
       STAFF.filter(s=>s.type==='main').forEach(s=>{if(addShift(s.id,s.ds||15,LAST,s.defaultBreak??30))mainCount++;});
-      // Từ 01/2027: ưu tiên Khá mọi ngày (trừ kibo nghỉ) trước khi xếp PT khác.
+      // Từ 01/2027: ưu tiên Khá mọi ngày, ca đặc biệt 15:00–25:00, trước khi xếp PT khác.
       const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1);
       let khaAssigned=0;
       const kha=gs('kha');
       if(applyKhaAvailability&&kha&&kha.type==='pt'&&Array.isArray(kha.availableDays)&&kha.availableDays.includes(w)){
-        if(addShift('kha',17.5,23,0))khaAssigned=1;
+        if(addShift('kha',15,25,0))khaAssigned=1;
       }
       // Định biên: T2-T5 cần 4 người; T6-CN cần 5 người.
       // Sau khi xếp Khá trước, chỉ bổ sung PT khác nếu vẫn thiếu định biên.
