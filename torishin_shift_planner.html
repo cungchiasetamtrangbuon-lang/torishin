@@ -723,14 +723,18 @@ function buildDefault(){
       };
       let mainCount=0;
       STAFF.filter(s=>s.type==='main').forEach(s=>{if(addShift(s.id,s.ds||15,LAST,s.defaultBreak??30))mainCount++;});
-      // Định biên từ 11/2026: T2-T5 cần 4 người; T6-CN cần 5 người.
-      // Chỉ xếp PT bằng phần thiếu so với số NVCT thực tế có mặt.
-      const targetCount=(w>=1&&w<=4)?4:5;
-      const ptNeeded=Math.max(0,targetCount-mainCount);
+      // Từ 01/2027: ưu tiên cố định Khá vào T2, T4, T5 trước khi xếp PT khác.
       const applyKhaAvailability=(curY>2027)||(curY===2027&&curM>=1);
-      // Ưu tiên Khá trước các PT khác; chỉ xếp Khá vào T2, T4, T5 từ 01/2027.
-      const ptPool=STAFF.filter(s=>s.type==='pt'&&(!applyKhaAvailability||s.id!=='kha'||!Array.isArray(s.availableDays)||s.availableDays.includes(w)))
-        .sort((a,b)=>(a.id==='kha'?-1:0)-(b.id==='kha'?-1:0));
+      let khaAssigned=0;
+      const kha=gs('kha');
+      if(applyKhaAvailability&&kha&&kha.type==='pt'&&Array.isArray(kha.availableDays)&&kha.availableDays.includes(w)){
+        if(addShift('kha',17.5,23,0))khaAssigned=1;
+      }
+      // Định biên: T2-T5 cần 4 người; T6-CN cần 5 người.
+      // Sau khi xếp Khá trước, chỉ bổ sung PT khác nếu vẫn thiếu định biên.
+      const targetCount=(w>=1&&w<=4)?4:5;
+      const ptNeeded=Math.max(0,targetCount-mainCount-khaAssigned);
+      const ptPool=STAFF.filter(s=>s.type==='pt'&&s.id!=='kha');
       let ptAssigned=0, ptIndex=0;
       while(ptAssigned<ptNeeded&&ptIndex<ptPool.length){
         const pt=ptPool[ptIndex++];
