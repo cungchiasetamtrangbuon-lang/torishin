@@ -732,7 +732,8 @@ function buildDefault(){
         const specialDays=[1,3,4].includes(w);
         const khaStart=specialDays?17.5:(mainCount>=3?16:15);
         const khaEnd=specialDays?(mainCount>=3?24:25):(mainCount>=3?24:25);
-        if(addShift('kha',khaStart,khaEnd,0))khaAssigned=1;
+        const khaBreak=(khaEnd-khaStart)>6?30:0;
+        if(addShift('kha',khaStart,khaEnd,khaBreak))khaAssigned=1;
       }
       // Định biên: T2-T5 cần 4 người; T6-CN cần 5 người.
       // Sau khi xếp Khá trước, chỉ bổ sung PT khác nếu vẫn thiếu định biên.
